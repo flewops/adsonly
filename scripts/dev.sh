@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 KC_PORT="${KEYCLOAK_PORT:-8180}"
 MODE="${1:-all}"
 if [ "$MODE" = "down" ]; then docker compose down; exit 0; fi
+. scripts/check-prereqs.sh
 
 # The "What brings you to Adsonly?" required action is a small Keycloak extension; build it when the jar is missing or older than its source.
 JAR=keycloak/providers/adsonly-keycloak.jar

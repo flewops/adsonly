@@ -5,8 +5,9 @@ Applies the parts of the Adsonly sign-in setup that a realm import cannot change
   - the sign-in theme
   - the "What brings you to Adsonly?" required action (keycloak/extension): every account without a side is asked once,
     and the answer becomes the realm role advertiser or owner. New accounts, Google sign-ins and old accounts all go through it.
-  - the company name (company_name) in the user profile, admin-editable only, and in the token
-  - the mobile number in the token, so the API can store it
+  - the "Confirm your mobile number" required action (REQUIRE_PHONE_VERIFIED, default true): a code is texted to the number and,
+    when right, stored as phone_number with phone_verified=true. Both are admin-editable only
+  - the company name (company_name), the number and its confirmation in the token, so the API never handles a code
   - Google sign-in, when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set (otherwise any Google button is removed)
 
 Reads KEYCLOAK_URL (default http://localhost:8180), KEYCLOAK_ADMIN and KEYCLOAK_ADMIN_PASSWORD.
@@ -24,6 +25,7 @@ ADMIN = os.environ.get("KEYCLOAK_ADMIN", "admin")
 PASSWORD = os.environ.get("KEYCLOAK_ADMIN_PASSWORD", "change-me-keycloak")
 GOOGLE_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
 GOOGLE_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+REQUIRE_PHONE = os.environ.get("REQUIRE_PHONE_VERIFIED", "true").strip().lower() != "false"
 
 
 def call(method, path, body=None, token=None, form=None):
@@ -71,7 +73,7 @@ def main():
     st, prof = call("GET", f"{admin}/users/profile", token=token)
     attrs = []
     for a in prof["attributes"]:
-        if a["name"] in ("phone", "company_name"):
+        if a["name"] in ("phone", "company_name", "phone_number", "phone_verified"):
             continue
         if a["name"] in ("firstName", "lastName"):
             # no "required" key at all: an empty one means "always required"
@@ -81,6 +83,9 @@ def main():
     # the adspace company an owner named in the onboarding step: shown to them, changed only by an admin
     attrs.append({"name": "company_name", "displayName": "Company", "validations": {"length": {"max": 160}},
                   "permissions": {"view": ["admin", "user"], "edit": ["admin"]}, "multivalued": False})
+    # the confirmed mobile number: written by the required action, shown to the person, changed only by an admin
+    for name, label in (("phone_number", "Mobile number"), ("phone_verified", "Mobile number confirmed")):
+        attrs.append({"name": name, "displayName": label, "permissions": {"view": ["admin", "user"], "edit": ["admin"]}, "multivalued": False})
     attrs.sort(key=lambda a: {"email": 0, "username": 1}.get(a["name"], 2))  # email first, then username
     prof["attributes"] = attrs
     st, out = call("PUT", f"{admin}/users/profile", prof, token)
@@ -99,18 +104,19 @@ def main():
         call("DELETE", f"{admin}/roles/default-roles-{REALM}/composites", sides, token)
         print("default role: no side until chosen")
 
-    # the required action: registered once, switched on for every new account, asked first (before the email check)
+    # the required actions: registered once, switched on for every new account. Onboarding first, then the number, then the email check.
     st, actions = call("GET", f"{admin}/authentication/required-actions", token=token)
-    if not any(a["alias"] == "adsonly-onboarding" for a in actions):
-        st, out = call("POST", f"{admin}/authentication/register-required-action",
-                       {"providerId": "adsonly-onboarding", "name": "What brings you to Adsonly?"}, token)
-        if st not in (200, 204):
-            sys.exit(f"Could not register the onboarding required action ({st}: {out}). Is keycloak/providers/adsonly-keycloak.jar loaded?")
-    st, ra = call("GET", f"{admin}/authentication/required-actions/adsonly-onboarding", token=token)
-    ra.update({"enabled": True, "defaultAction": True, "priority": 5, "name": "What brings you to Adsonly?"})
-    st, out = call("PUT", f"{admin}/authentication/required-actions/adsonly-onboarding", ra, token)
-    assert st in (200, 204), out
-    print("required action: adsonly-onboarding on for every account")
+    have = {a["alias"] for a in actions}
+    for alias, name, priority, on in (("adsonly-onboarding", "What brings you to Adsonly?", 5, True), ("adsonly-phone", "Confirm your mobile number", 6, REQUIRE_PHONE)):
+        if alias not in have:
+            st, out = call("POST", f"{admin}/authentication/register-required-action", {"providerId": alias, "name": name}, token)
+            if st not in (200, 204):
+                sys.exit(f"Could not register the {alias} required action ({st}: {out}). Is keycloak/providers/adsonly-keycloak.jar loaded?")
+        st, ra = call("GET", f"{admin}/authentication/required-actions/{alias}", token=token)
+        ra.update({"enabled": on, "defaultAction": on, "priority": priority, "name": name})
+        st, out = call("PUT", f"{admin}/authentication/required-actions/{alias}", ra, token)
+        assert st in (200, 204), out
+    print("required actions: adsonly-onboarding on; adsonly-phone " + ("on" if REQUIRE_PHONE else "off (REQUIRE_PHONE_VERIFIED=false)"))
 
     # 3. the number in the token (both apps)
     st, clients = call("GET", f"{admin}/clients?max=50", token=token)
@@ -118,7 +124,7 @@ def main():
         if c["clientId"] not in ("adsonly-web", "adsonly-mobile"):
             continue
         st, full = call("GET", f"{admin}/clients/{c['id']}", token=token)
-        mappers = [m for m in full.get("protocolMappers", []) if m["name"] not in ("phone number", "company name")]
+        mappers = [m for m in full.get("protocolMappers", []) if m["name"] not in ("phone number", "phone number confirmed", "company name")]
         mappers.append({
             "name": "company name", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-attribute-mapper",
             "config": {"user.attribute": "company_name", "claim.name": "company_name", "jsonType.label": "String",
@@ -126,13 +132,18 @@ def main():
         })
         mappers.append({
             "name": "phone number", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-attribute-mapper",
-            "config": {"user.attribute": "phone", "claim.name": "phone_number", "jsonType.label": "String",
+            "config": {"user.attribute": "phone_number", "claim.name": "phone_number", "jsonType.label": "String",
+                       "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"},
+        })
+        mappers.append({
+            "name": "phone number confirmed", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-attribute-mapper",
+            "config": {"user.attribute": "phone_verified", "claim.name": "phone_number_verified", "jsonType.label": "boolean",
                        "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"},
         })
         full["protocolMappers"] = mappers
         st, out = call("PUT", f"{admin}/clients/{c['id']}", full, token)
         assert st in (200, 204), out
-    print("tokens: phone_number and company_name claims on both apps")
+    print("tokens: phone_number, phone_number_verified and company_name claims on both apps")
 
     # 4. Google
     st, idps = call("GET", f"{admin}/identity-provider/instances", token=token)

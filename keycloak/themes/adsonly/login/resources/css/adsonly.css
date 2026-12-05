@@ -227,3 +227,7 @@ header.login-pf-header > div:not(.subtitle) { order: 1; }
 #kc-onboarding-form:not([data-side='owner']) .ob-co-advertiser { display: inline; }
 #kc-onboarding-form .kc-step-note { margin: 0 0 14px; }
 #kc-onboarding-form #ob-company { margin-bottom: 8px; }
+
+/* ---- "Confirm your mobile number" required step ---- */
+.ph-again { margin-top: 12px; }
+#kc-phone-form input#code { letter-spacing: 0.3em; font-size: 22px; text-align: center; }

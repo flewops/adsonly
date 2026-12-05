@@ -6,7 +6,6 @@ import { needsYou, useBookingRows } from '../../src/bookings';
 import { loadAccount } from '../../src/api/boot';
 import { login, logout, register, useAuth } from '../../src/api/auth';
 import { LIVE } from '../../src/api/config';
-import { PhoneCheck } from '../../src/PhoneCheck';
 import { resetWorld } from '../../src/store';
 import { r, s, useTheme } from '../../src/theme';
 import { Button, Card, Icon, Press, Segmented, T, tap } from '../../src/ui';
@@ -42,7 +41,6 @@ export default function Profile() {
             </T>
           </View>
         </Card>
-        {LIVE && auth.authenticated && auth.me && auth.me.onboarded && auth.me.phoneRequired && !auth.me.phoneVerified && <PhoneCheck me={auth.me} />}
         {LIVE && (
           <View style={{ gap: s[3] }}>
             {auth.authenticated ? (

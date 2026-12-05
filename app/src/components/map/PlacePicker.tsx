@@ -30,7 +30,7 @@ const part = (c: Component[] | undefined, ...types: string[]) => {
 };
 const localityOf = (c: Component[] | undefined) => part(c, 'sublocality_level_1', 'sublocality', 'neighborhood', 'locality', 'administrative_area_level_2');
 
-async function reverse(lat: number, lng: number): Promise<Pick<PickedPlace, 'locality' | 'address'>> {
+export async function reverse(lat: number, lng: number): Promise<Pick<PickedPlace, 'locality' | 'address'>> {
   try {
     const r = await fetch(`${API}/reverse-geocode?latlng=${lat},${lng}&api_key=${OLA_KEY}`);
     const res = ((await r.json()) as { results?: { address_components?: Component[]; formatted_address?: string }[] }).results?.[0];

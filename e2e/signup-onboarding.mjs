@@ -1,5 +1,5 @@
-// A new person from sign-up to a working account: only a username, email and password at sign-up, then Keycloak's own required step
-// asks what the account is for (final) and their name, then the email link, then the app asks for a code to the mobile number.
+// A new person from sign-up to a working account: only a username, email and password at sign-up, then two Keycloak required steps:
+// what the account is for (final) and their name, then a code texted to their mobile number; then the email link, then the app.
 // KC_PORT is the port Keycloak is on (default 8180).
 import { chromium } from 'playwright';
 import { EXE } from './exe.mjs';
@@ -15,7 +15,7 @@ async function inKeycloak(email) {
   const h = { Authorization: `Bearer ${t}` };
   const [u] = await (await fetch(`${base}/admin/realms/adsonly/users?email=${encodeURIComponent(email)}&exact=true`, { headers: h })).json();
   const roles = (await (await fetch(`${base}/admin/realms/adsonly/users/${u.id}/role-mappings/realm`, { headers: h })).json()).map((r) => r.name);
-  return { roles, company: u.attributes?.company_name?.[0], first: u.firstName, last: u.lastName, actions: u.requiredActions };
+  return { roles, phone: u.attributes?.phone_number?.[0], phoneConfirmed: u.attributes?.phone_verified?.[0], company: u.attributes?.company_name?.[0], first: u.firstName, last: u.lastName, actions: u.requiredActions };
 }
 
 async function signUp(kind, who, check) {
@@ -45,6 +45,22 @@ async function signUp(kind, who, check) {
   if (who.company) await p.fill('#company_name', who.company);
   await p.screenshot({ path: `shots/onboarding-${kind}.png` });
   await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
+  // the mobile number, also a Keycloak required action
+  ok(/Confirm your mobile number/.test(await p.innerText('body')), kind + ': then Keycloak asks to confirm a mobile number');
+  if (kind === 'advertiser') {
+    await p.screenshot({ path: 'shots/phone-step.png' });
+    await p.fill('#phone', '12345'); await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
+    ok(/does not look like a mobile number/.test(await p.innerText('body')), 'a bad number is refused');
+    await p.fill('#phone', '98450 00001'); await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
+    ok(/already linked to another account/.test(await p.innerText('body')), 'a number another account has confirmed is refused');
+  }
+  await p.fill('#phone', '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0')); await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
+  ok(/We sent a code to/.test(await p.innerText('body')) && /0000/.test(await p.innerText('body')), 'it says a code was sent and, in development, which one');
+  if (kind === 'advertiser') {
+    await p.fill('#code', '1111'); await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
+    ok(/not right/i.test(await p.innerText('body')), 'a wrong code is refused');
+  }
+  await p.fill('#code', '0000'); await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
   ok(/verify|VERIFY_EMAIL|Confirm your email|Check your email/i.test(p.url() + (await p.innerText('body'))), kind + ': then asked to confirm the email');
   let link;
   for (let i = 0; i < 10 && !link; i++) {
@@ -72,15 +88,8 @@ async function signUp(kind, who, check) {
   ok(kc.roles.includes('advertiser') && !kc.roles.includes('owner'), 'Keycloak holds the advertiser role: ' + kc.roles.join(','));
   ok(kc.first === 'Ravi' && kc.last === 'Kumar' && kc.company === 'Ravi Sweets', `name and brand stored in Keycloak: ${kc.first} ${kc.last} / ${kc.company}`);
   ok(!(kc.actions || []).includes('adsonly-onboarding'), 'the required action is cleared once answered');
-  ok(/Confirm your mobile number/.test(await p.innerText('body')), 'the app asks to confirm a mobile number');
-  await p.fill('input[inputmode=tel]', '98450 00001'); await p.getByRole('button', { name: 'Send code' }).click(); await p.waitForTimeout(1500);
-  ok(/already linked to another account/.test(await p.innerText('body')), 'a number another account has confirmed is refused');
-  await p.fill('input[inputmode=tel]', '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'));
-  await p.getByRole('button', { name: 'Send code' }).click(); await p.waitForSelector('input[autocomplete=one-time-code]');
-  ok(/0000/.test(await p.innerText('body')), 'development mode says which code to use');
-  await p.fill('input[autocomplete=one-time-code]', '1111'); await p.getByRole('button', { name: 'Confirm' }).click(); await p.waitForTimeout(1200);
-  ok(/not right/i.test(await p.innerText('body')), 'a wrong code is refused');
-  await p.fill('input[autocomplete=one-time-code]', '0000'); await p.getByRole('button', { name: 'Confirm' }).click(); await p.waitForTimeout(2500);
+  ok(!/Confirm your mobile number/.test(await p.innerText('body')), 'the app does not ask for a number: Keycloak already did');
+  ok(kc.phone && kc.phoneConfirmed === 'true', 'Keycloak holds the confirmed number: ' + kc.phone);
   await p.goto('http://localhost:5190/dashboard', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3000);
   ok(!/Confirm your mobile|What brings you/.test(await p.innerText('body')), 'the advertiser reaches their dashboard');
   await p.goto('http://localhost:5190/owner', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3000);
@@ -110,9 +119,6 @@ async function signUp(kind, who, check) {
   });
   const kc = await inKeycloak(email);
   ok(kc.roles.includes('owner') && !kc.roles.includes('advertiser') && kc.company === 'Marina Hoardings', 'Keycloak holds the owner role and the company: ' + kc.roles.join(',') + ' / ' + kc.company);
-  await p.fill('input[inputmode=tel]', '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'));
-  await p.getByRole('button', { name: 'Send code' }).click(); await p.waitForSelector('input[autocomplete=one-time-code]');
-  await p.fill('input[autocomplete=one-time-code]', '0000'); await p.getByRole('button', { name: 'Confirm' }).click(); await p.waitForTimeout(2500);
   await p.goto('http://localhost:5190/find', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3000);
   ok(/\/owner/.test(p.url()), 'an owner who opens the marketplace is sent to the owner area: ' + p.url().replace('http://localhost:5190', ''));
   await p.screenshot({ path: 'shots/owner-home.png' });

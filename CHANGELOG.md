@@ -4,6 +4,17 @@ All notable changes to Adsonly. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+- **Mobile number as a Keycloak required action** (`adsonly-phone`): a code is texted through Message Central and the confirmed number is stored on the account and sent to the apps as token claims (`phone_number`, `phone_number_verified`). A number confirmed on another account is refused. `REQUIRE_PHONE_VERIFIED=false` switches it off.
+- `scripts/check-prereqs.sh`, run by `start.sh` and `scripts/dev.sh`: reports missing tools (Docker, Rust, Node, Python) before anything starts, and finds `cargo` installed by rustup.
+- Browser tests for the phone step, accounts that already exist (`existing-account.mjs`) and the add-a-board location (`board-location.mjs`).
+
+### Changed
+- "Use my location" (and typed coordinates) on the add-a-board form now fills the area, the same as dragging the pin.
+
+### Removed
+- The in-app mobile-number screens (web and phone) and the API's `/auth/phone/*` endpoints and SMS settings; Keycloak does this now.
+
 ## [0.1.0] - 2026-12-05
 
 First version in this repository: one backend shared by the web app and the phone app.

@@ -26,8 +26,11 @@ async function signIn(user, pw) {
   const p = await signIn(email, PW);
   ok(/What brings you to Adsonly/.test(await p.innerText('body')), 'signing in asks the question before the app opens');
   await p.locator('input[value=owner]').click(); await p.fill('#full_name', 'Legacy Owner'); await p.fill('#company_name', 'Old Town Media');
-  await p.click('button[type=submit]'); await p.waitForURL(/localhost:5190/); await p.waitForTimeout(3500);
-  ok(/\/owner/.test(p.url()) || /Phone|mobile/i.test(await p.innerText('body')), 'then the app opens as an owner: ' + p.url());
+  await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
+  ok(/Confirm your mobile number/.test(await p.innerText('body')), 'then it asks for a mobile number');
+  await p.fill('#phone', '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0')); await p.click('button[type=submit]'); await p.waitForLoadState('networkidle');
+  await p.fill('#code', '0000'); await p.click('button[type=submit]'); await p.waitForURL(/localhost:5190/); await p.waitForTimeout(3500);
+  ok(/\/owner/.test(p.url()), 'then the app opens as an owner: ' + p.url());
 }
 {
   const p = await signIn('admin@adsonly.local', process.env.ADSONLY_ADMIN_PASSWORD || 'change-me-admin');

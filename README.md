@@ -26,7 +26,7 @@ This repository holds the whole product: one shared backend, a web app and a pho
                     Keycloak  ◀── sign-in, roles, Google, email
 ```
 
-- **Sign-in is Keycloak.** Sign-up asks for a username, email and password. A Keycloak *required action* (`keycloak/extension`) then asks "What brings you to Adsonly?" and grants the realm role `advertiser` or `owner`. The choice is final. The API only validates the token and reads the role and company from it.
+- **Sign-in is Keycloak.** Sign-up asks for a username, email and password. Two Keycloak *required actions* (`keycloak/extension`) follow: "What brings you to Adsonly?" grants the realm role `advertiser` or `owner` (final), then "Confirm your mobile number" texts a code and stores the confirmed number. The API only validates the token and reads the role, company and confirmed number from it; it never handles a code.
 - **Two separate experiences.** Advertisers get the marketplace, campaigns, saved boards and messages. Owners get an overview, their boards, proof photos, earnings and messages, and never see other owners' listings.
 - **Chat.** An advertiser can message the owner of a board; each advertiser and board pair has one thread. Boards are also searchable by the owner's company name.
 - **Payments are off by default** (`PAYMENTS_ENABLED=false`): requests are recorded, nothing moves money and no screen says it did. Razorpay (India) and Stripe sit behind one interface for when it is switched on.
@@ -35,7 +35,7 @@ This repository holds the whole product: one shared backend, a web app and a pho
 
 ## Run it locally
 
-You need Docker, Rust (stable), Node 20+ and Python 3. Maven is used to build the Keycloak extension, or Docker if Maven is missing.
+You need **Docker** (running), **Rust** (stable, from https://rustup.rs), **Node 20+** and **Python 3**. Maven builds the Keycloak extension, or Docker does if Maven is missing. `./start.sh` checks all of this first and tells you what to install.
 
 ```bash
 cp .env.example .env            # optional: every value has a development default
@@ -70,8 +70,8 @@ Everything is an environment variable with a development default; see [`.env.exa
 |---|---|
 | `PAYMENTS_ENABLED` | Turn payments on. Off means requests only. |
 | `RAZORPAY_*`, `STRIPE_*` | Payment provider keys |
-| `REQUIRE_PHONE_VERIFIED` | Make people confirm a mobile number by code before booking or listing |
-| `MESSAGE_CENTRAL_*` | SMS provider for those codes (in development the code is `0000`) |
+| `REQUIRE_PHONE_VERIFIED` | Make people confirm a mobile number by code before booking or listing (`false` switches the step off) |
+| `MESSAGE_CENTRAL_*` | SMS provider for those codes, used by Keycloak (in development the code is `0000`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on Google sign-in (your own OAuth client) |
 | `VITE_OLA_MAPS_API_KEY` (in `app/.env.local`) | Place search |
 | `LINK_SECRET`, `KEYCLOAK_*`, `*_PASSWORD` | Change all of these before any real deployment |
@@ -92,7 +92,6 @@ The browser tests need the stack from `./start.sh` running. They cover sign-up a
 
 - The phone app has no chat or owner screens yet.
 - Chat polls every few seconds; there is no socket, and no abuse controls yet.
-- The mobile-number step is an app screen, not a Keycloak required action (that needs an SMS provider called from Java).
 - Real Google sign-in and real SMS have not been run against live credentials.
 - Most sample boards have no owner account, so they cannot be messaged.
 

@@ -33,8 +33,6 @@ pub struct Config {
     pub razorpay_key_id: String,
     pub razorpay_key_secret: String,
     pub razorpay_webhook_secret: String,
-    pub message_central_customer_id: String,
-    pub message_central_auth_token: String,
     /// Where owner messages (WhatsApp, calls) are posted for a messaging service to deliver. Empty: they are logged only.
     pub notify_webhook_url: String,
     /// Signs the links owners use to answer a request without an account.
@@ -71,8 +69,6 @@ impl Config {
             razorpay_key_id: var("RAZORPAY_KEY_ID", ""),
             razorpay_key_secret: var("RAZORPAY_KEY_SECRET", ""),
             razorpay_webhook_secret: var("RAZORPAY_WEBHOOK_SECRET", ""),
-            message_central_customer_id: var("MESSAGE_CENTRAL_CUSTOMER_ID", ""),
-            message_central_auth_token: var("MESSAGE_CENTRAL_AUTH_TOKEN", ""),
             notify_webhook_url: var("NOTIFY_WEBHOOK_URL", ""),
             link_secret: var("LINK_SECRET", "dev-only-change-me"),
             public_app_url: var("PUBLIC_APP_URL", "http://localhost:5190"),

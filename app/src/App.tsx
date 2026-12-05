@@ -25,7 +25,6 @@ import { OwnerDashboard } from './pages/OwnerDashboard';
 import { OwnerNewBoard } from './pages/OwnerNewBoard';
 import { OwnerProofs } from './pages/OwnerProofs';
 import { NoSide } from './components/NoSide';
-import { VerifyPhone } from './components/VerifyPhone';
 import { MessagesPage } from './pages/Messages';
 import { useAccount } from './api/account';
 import { RequireSignIn } from './components/RequireSignIn';
@@ -109,9 +108,8 @@ function Home() {
 
 export function App() {
   const a = useAccount();
-  // Keycloak's own onboarding step gives every sign-in a side; this only catches a sign-in that began before it.
-  if (a.live && a.signedIn && a.needsOnboarding) return <NoSide />;
-  if (a.live && a.signedIn && a.needsPhone && a.me) return <VerifyPhone me={a.me} />;
+  // Keycloak's own steps (account type, mobile number) finish before a sign-in is handed out; this only catches a sign-in that began before them.
+  if (a.live && a.signedIn && (a.needsOnboarding || a.needsPhone)) return <NoSide />;
   return (
     <>
       <ScrollToTop />

@@ -5,10 +5,11 @@ Real browser runs against the local stack (`./start.sh` first). Each prints PASS
 ```bash
 cd e2e && npm install && npx playwright install chromium
 python3 ../scripts/reset_dev_data.py   # the two demo accounts the booking and chat checks use
-node signup-onboarding.mjs   # sign-up with username, email, password; Keycloak's "what brings you" step (final, grants a role); email link; mobile number and code; role walls
+node signup-onboarding.mjs   # sign-up with username, email, password; Keycloak's "what brings you" step (final, grants a role) and "confirm your mobile number" step; email link; role walls
 node existing-account.mjs    # an account with no side is asked at its next sign-in; an admin is not
 node booking.mjs             # advertiser asks for a board, its owner confirms, the advertiser sees it
 node chat.mjs                # find an owner by company, message about a board, the owner answers
+node board-location.mjs      # owner's add-a-board form: Use my location moves the pin and fills the area
 node search-analytics.mjs    # Ola place search on the find page, and the audience panel built from map data
 node google.mjs              # the Google button (throwaway Google settings, removed after)
 node kc-shots.mjs            # screenshots of the sign-in pages into ./shots

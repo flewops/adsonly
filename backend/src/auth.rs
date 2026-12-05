@@ -59,8 +59,9 @@ struct Claims {
     #[serde(default)] email_verified: bool,
     #[serde(default)] given_name: Option<String>,
     #[serde(default)] family_name: Option<String>,
-    /// The mobile number the person gave Keycloak. It is only a claim until the API has texted a code to it.
+    /// The mobile number on the account, and whether Keycloak's "Confirm your mobile number" step confirmed it by code.
     #[serde(default)] phone_number: Option<String>,
+    #[serde(default)] phone_number_verified: bool,
     /// The adspace company an owner named in Keycloak's onboarding step.
     #[serde(default)] company_name: Option<String>,
     #[serde(default)] realm_access: Option<RealmAccess>,
@@ -93,7 +94,7 @@ impl AuthUser {
     pub fn require_verified(&self, st: &AppState) -> Result<(), AppError> {
         if !self.onboarded { return Err(AppError::Forbidden("This account has no type yet. Sign out and sign in again to choose one".into())); }
         if !self.email_verified { return Err(AppError::Forbidden("Email verification required".into())); }
-        if st.cfg.require_phone_verified && !self.phone_verified { return Err(AppError::Forbidden("Confirm your mobile number first (Profile, or the prompt after sign-in)".into())); }
+        if st.cfg.require_phone_verified && !self.phone_verified { return Err(AppError::Forbidden("Confirm your mobile number first: sign out and sign in again".into())); }
         Ok(())
     }
 }
@@ -120,20 +121,22 @@ async fn authenticate(st: &AppState, token: &str) -> Result<AuthUser, AppError> 
     let side = ["admin", "owner", "advertiser"].into_iter().find(|s| roles_in_token.iter().any(|r| r == s));
     let company = claims.company_name.as_deref().map(str::trim).unwrap_or("");
     let row: (uuid::Uuid, String, bool, bool, bool, bool) = sqlx::query_as(
-        r#"INSERT INTO users (keycloak_id, email, role, first_name, last_name, company_name, email_verified, is_verified, phone, onboarded)
-           VALUES ($1, $2, $3, COALESCE($4, ''), COALESCE($5, ''), NULLIF($6, ''), $7, $7, NULLIF($8, ''), $9)
+        r#"INSERT INTO users (keycloak_id, email, role, first_name, last_name, company_name, email_verified, is_verified, phone, onboarded, phone_verified)
+           VALUES ($1, $2, $3, COALESCE($4, ''), COALESCE($5, ''), NULLIF($6, ''), $7, $7, NULLIF($8, ''), $9, $10)
            ON CONFLICT (keycloak_id) DO UPDATE SET
                email = EXCLUDED.email, email_verified = EXCLUDED.email_verified, is_verified = EXCLUDED.email_verified,
                first_name = COALESCE(NULLIF(EXCLUDED.first_name, ''), users.first_name),
                last_name = COALESCE(NULLIF(EXCLUDED.last_name, ''), users.last_name),
                company_name = COALESCE(EXCLUDED.company_name, users.company_name),
-               phone = CASE WHEN users.phone_verified THEN users.phone ELSE COALESCE(EXCLUDED.phone, users.phone) END,
+               phone = COALESCE(EXCLUDED.phone, users.phone),
+               phone_verified = EXCLUDED.phone_verified,
                role = CASE WHEN $9 THEN EXCLUDED.role ELSE users.role END,
                onboarded = $9
            RETURNING id, role, email_verified, phone_verified, is_active, onboarded"#,
     )
     .bind(kc_id).bind(&email).bind(side.unwrap_or("advertiser")).bind(&claims.given_name).bind(&claims.family_name).bind(company)
     .bind(claims.email_verified).bind(claims.phone_number.as_deref().unwrap_or("").trim()).bind(side.is_some())
+    .bind(claims.phone_number_verified && !claims.phone_number.as_deref().unwrap_or("").trim().is_empty())
     .fetch_one(&st.db).await?;
     if !row.4 { return Err(AppError::Forbidden("This account is switched off".into())); }
     let roles = if row.5 { vec![row.1.clone()] } else { vec![] };

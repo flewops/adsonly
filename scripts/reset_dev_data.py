@@ -83,7 +83,7 @@ COMMIT;""")
     made = {}
     for email, first, last, owner in (("advertiser@adsonly.test", "Asha", "Advertiser", False), ("owner@adsonly.test", "Omar", "Owner", True)):
         st, out = call("POST", f"{admin}/users", {"username": email, "email": email, "firstName": first, "lastName": last, "enabled": True, "emailVerified": True,
-                       "attributes": {"phone": ["+91 98450 0" + ("0001" if not owner else "0002")], "company_name": ["Chennai Signage Co" if owner else "Asha Bakery"]}, "credentials": [{"type": "password", "value": PASSWORD, "temporary": False}]}, tok)
+                       "attributes": {"phone_number": ["+919845000002" if owner else "+919845000001"], "phone_verified": ["true"], "company_name": ["Chennai Signage Co" if owner else "Asha Bakery"]}, "credentials": [{"type": "password", "value": PASSWORD, "temporary": False}]}, tok)
         if st not in (201, 409): sys.exit(f"could not create {email}: {out}")
         st, found = call("GET", f"{admin}/users?email={urllib.parse.quote(email)}&exact=true", token=tok)
         kid = found[0]["id"]

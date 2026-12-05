@@ -1,7 +1,7 @@
 import { Notice } from '../components/ui/Notice';
 import { ApiError, post, upload } from '../api/client';
 import { LIVE } from '../api/config';
-import { OLA_KEY, PlacePicker } from '../components/map/PlacePicker';
+import { OLA_KEY, PlacePicker, reverse } from '../components/map/PlacePicker';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
@@ -60,7 +60,18 @@ export function OwnerNewBoard() {
   const [pos, setPos] = useState({ lat: '13.0827', lng: '80.2707' });
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const here = () => navigator.geolocation?.getCurrentPosition((p) => setPos({ lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }), () => setError('Could not get your location. Type it in instead.'));
+  // Fill the area from a position, the same way dragging the pin does (only when the places service is set up).
+  const fillArea = (lat: number, lng: number) => {
+    if (!OLA_KEY || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    void reverse(lat, lng).then((r) => r.locality && setF((x) => ({ ...x, locality: r.locality })));
+  };
+  const here = () => navigator.geolocation?.getCurrentPosition(
+    (p) => {
+      setPos({ lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) });
+      fillArea(p.coords.latitude, p.coords.longitude);
+    },
+    () => setError('Could not get your location. Type it in instead.'),
+  );
   const posOk = Number.isFinite(Number(pos.lat)) && Number.isFinite(Number(pos.lng)) && pos.lat.trim() !== '' && pos.lng.trim() !== '';
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
   const digital = f.format === 'DIGITAL';
@@ -217,10 +228,10 @@ export function OwnerNewBoard() {
                   <summary className="t-foot muted">{OLA_KEY ? 'Type the coordinates instead' : 'Coordinates'}</summary>
                   <div className="of-row">
                     <Field label="Latitude">
-                      <input inputMode="decimal" value={pos.lat} onChange={(e) => setPos({ ...pos, lat: e.target.value })} name="lat" autoComplete="off" />
+                      <input inputMode="decimal" value={pos.lat} onChange={(e) => setPos({ ...pos, lat: e.target.value })} onBlur={() => posOk && fillArea(Number(pos.lat), Number(pos.lng))} name="lat" autoComplete="off" />
                     </Field>
                     <Field label="Longitude">
-                      <input inputMode="decimal" value={pos.lng} onChange={(e) => setPos({ ...pos, lng: e.target.value })} name="lng" autoComplete="off" />
+                      <input inputMode="decimal" value={pos.lng} onChange={(e) => setPos({ ...pos, lng: e.target.value })} onBlur={() => posOk && fillArea(Number(pos.lat), Number(pos.lng))} name="lng" autoComplete="off" />
                     </Field>
                   </div>
                   <button type="button" className="btn-ghost btn-sm" onClick={here}>

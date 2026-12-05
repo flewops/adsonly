@@ -14,10 +14,8 @@ if [ "${1:-}" = "stop" ]; then
   exit 0
 fi
 
-if ! docker info >/dev/null 2>&1; then
-  echo "Docker is not running. Start Docker Desktop and run this again." >&2
-  exit 1
-fi
+# Tools first, so a missing one is reported before anything starts
+. scripts/check-prereqs.sh
 
 # Something already on a port means a copy is running: say so instead of failing halfway.
 for port in 8090 5190; do
