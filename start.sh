@@ -27,6 +27,13 @@ done
 
 [ -d app/node_modules ] || (cd app && npm install)
 
+# Without app/.env.local the web app runs on its built-in simulation (no sign-in, data "saved on this device").
+# That file is not in the repository, so create it from the example on the first run.
+if [ ! -f app/.env.local ]; then
+  cp app/.env.example app/.env.local
+  echo "Created app/.env.local so the web app uses the real API and sign-in. Add VITE_OLA_MAPS_API_KEY there for place search."
+fi
+
 pids=()
 cleanup() {
   echo

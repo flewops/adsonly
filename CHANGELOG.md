@@ -10,6 +10,7 @@ All notable changes to Adsonly. The format follows [Keep a Changelog](https://ke
 - Browser tests for the phone step, accounts that already exist (`existing-account.mjs`) and the add-a-board location (`board-location.mjs`).
 
 ### Changed
+- `start.sh` creates `app/.env.local` from the example when it is missing. Without it the web app silently ran on its built-in simulation (no sign-in, "saved on this device").
 - "Use my location" (and typed coordinates) on the add-a-board form now fills the area, the same as dragging the pin.
 
 ### Removed
