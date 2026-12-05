@@ -1,0 +1,91 @@
+{
+  "realm": "adsonly",
+  "displayName": "Adsonly",
+  "loginTheme": "adsonly",
+  "enabled": true,
+  "sslRequired": "${KEYCLOAK_SSL_REQUIRED}",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(10) and notUsername",
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "offlineSessionIdleTimeout": 2592000,
+  "smtpServer": { "host": "mailpit", "port": "1025", "from": "no-reply@adsonly.local", "fromDisplayName": "adsonly", "ssl": "false", "starttls": "false", "auth": "false" },
+  "defaultRole": {
+    "name": "default-roles-adsonly",
+    "description": "New accounts choose their side in the app",
+    "composite": true,
+    "composites": { "realm": ["offline_access", "uma_authorization"] }
+  },
+  "roles": {
+    "realm": [
+      { "name": "advertiser", "description": "Books boards" },
+      { "name": "owner", "description": "Lists and manages boards" },
+      { "name": "admin", "description": "Our team: approves listings, decides proofs and issues" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "adsonly-web",
+      "name": "adsonly web app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost:5190/*", "http://localhost:5173/*", "http://localhost:3000/*"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "+" },
+      "defaultClientScopes": ["basic", "web-origins", "acr", "profile", "roles", "email"],
+      "optionalClientScopes": ["offline_access"]
+    },
+    {
+      "clientId": "adsonly-mobile",
+      "name": "adsonly phone app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["adsonly://*", "app.adsonly.billboards://*"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "+" },
+      "defaultClientScopes": ["basic", "web-origins", "acr", "profile", "roles", "email"],
+      "optionalClientScopes": ["offline_access"]
+    },
+    {
+      "clientId": "adsonly-backend",
+      "name": "adsonly API (service account)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KEYCLOAK_SERVICE_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-secret"
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-adsonly-backend",
+      "enabled": true,
+      "serviceAccountClientId": "adsonly-backend",
+      "clientRoles": { "realm-management": ["manage-users", "view-users", "query-users", "view-realm"] }
+    },
+    {
+      "username": "${ADSONLY_ADMIN_EMAIL}",
+      "email": "${ADSONLY_ADMIN_EMAIL}",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "adsonly",
+      "lastName": "Admin",
+      "realmRoles": ["admin", "advertiser"],
+      "credentials": [{ "type": "password", "value": "${ADSONLY_ADMIN_PASSWORD}", "temporary": true }]
+    }
+  ]
+}

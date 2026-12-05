@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#f4f5f4" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Adsonly" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Adsonly — Money follows proof</title>
+    <script>
+      document.documentElement.dataset.theme = 'light';
+      try {
+        var t = localStorage.getItem('adsonly.theme');
+        document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+        // the status bar follows the app's own theme, not only the phone's
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#0e0f10' : '#f4f5f4');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"><p style="font:500 15px system-ui,sans-serif;color:#6b6b6b;padding:24px">Adsonly</p></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

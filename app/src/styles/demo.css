@@ -1,0 +1,106 @@
+.demo {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--s10) var(--s6) var(--s20);
+  display: grid;
+  gap: var(--s8);
+}
+.demo-clock {
+  font-family: var(--font-display);
+  font-size: var(--fs-large);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02px;
+  margin: var(--s2) 0;
+}
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border-radius: var(--r-pill);
+  background: var(--bg-soft);
+  border: 1px solid var(--line-2);
+  font-size: var(--fs-callout);
+  line-height: 1.5;
+  font-weight: 600;
+  transition: background var(--t-fast) var(--ease);
+}
+.demo-btn:hover:not(:disabled) {
+  background: var(--bg-sunken);
+}
+.demo-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--ink);
+}
+.demo-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.demo-check {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--fs-callout);
+  line-height: 1.5;
+  min-height: 44px;
+}
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+.demo-card {
+  display: grid;
+  gap: var(--s1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s4);
+  text-align: left;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-1);
+}
+.demo-card:hover {
+  box-shadow: var(--sh-2);
+}
+.demo-list {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+.demo-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.demo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 2px var(--s2);
+  border-radius: var(--r-pill);
+  background: var(--bg-soft);
+  font-size: var(--fs-footnote);
+  line-height: 1.4286;
+}
+.demo-audit {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s3);
+  list-style: none;
+}

@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Adsonly",
+    "slug": "adsonly",
+    "scheme": "adsonly",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f4f5f4",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "app.adsonly.billboards" },
+    "android": {
+      "package": "app.adsonly.billboards",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#c2410c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "permissions": []
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-font",
+      "expo-system-ui",
+      "@maplibre/maplibre-react-native",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#c2410c" }],
+      ["expo-image-picker", { "photosPermission": "Adsonly uses your photos only when you choose artwork for a board." }],
+      ["expo-build-properties", { "android": { "compileSdkVersion": 37, "targetSdkVersion": 36, "minSdkVersion": 26 } }]
+    ]
+  }
+}

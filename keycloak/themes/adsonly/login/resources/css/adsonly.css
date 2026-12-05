@@ -1,0 +1,229 @@
+/*
+ * Adsonly sign-in, sign-up and account steps.
+ * A street photograph on the left with the promise, the form on the right. Same orange, same type and same
+ * near-black ink as the app, so signing in feels like the product and not a separate site.
+ * Light and dark follow the browser. Under 900px the photo goes away and the form stands alone.
+ */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('../fonts/inter.woff2') format('woff2-variations'), url('../fonts/inter.woff2') format('woff2');
+}
+
+:root {
+  --bg: #f4f5f4;
+  --paper: #ffffff;
+  --ink: #121413;
+  --ink-2: #3a3e3c;
+  --ink-3: #5a615e;
+  --line: rgba(18, 20, 19, 0.12);
+  --ctrl: #7f8683;
+  --accent: #c2410c;
+  --accent-hover: #a63a0b;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(194, 65, 12, 0.08);
+  --danger: #b3261e;
+  --danger-soft: rgba(179, 38, 30, 0.08);
+  --ok: #0f7a47;
+  --ok-soft: rgba(15, 122, 71, 0.09);
+  --info: #0b5cad;
+  --info-soft: rgba(11, 92, 173, 0.08);
+  --focus: #c2410c;
+  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f10;
+    --paper: #17181a;
+    --ink: #f1f3f2;
+    --ink-2: #cfd3d1;
+    --ink-3: #9aa19e;
+    --line: rgba(255, 255, 255, 0.13);
+    --ctrl: #7a807d;
+    --accent: #fb923c;
+    --accent-hover: #fdab68;
+    --accent-ink: #1a0f08;
+    --accent-soft: rgba(251, 146, 60, 0.12);
+    --danger: #ef6a60;
+    --danger-soft: rgba(239, 106, 96, 0.13);
+    --ok: #5fd28f;
+    --ok-soft: rgba(95, 210, 143, 0.12);
+    --info: #6cb0ff;
+    --info-soft: rgba(108, 176, 255, 0.12);
+    --focus: #fb923c;
+  }
+}
+
+html.login-pf, .login-pf body {
+  background: var(--bg) !important;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ---- left half: the photograph and the promise ---- */
+.login-pf body::before {
+  content: ''; position: fixed; inset: 0 50% 0 0; z-index: 0;
+  background: linear-gradient(180deg, rgba(8, 9, 9, 0.12) 0%, rgba(8, 9, 9, 0.82) 100%), url('../img/side.webp') center / cover no-repeat;
+}
+.login-pf body::after {
+  content: 'Money follows proof.'; position: fixed; left: 56px; right: calc(50% + 56px); bottom: 112px; z-index: 1;
+  color: #fff; font-size: 48px; line-height: 1.04; font-weight: 700; letter-spacing: -0.035em;
+}
+html.login-pf::after {
+  content: 'Book billboards, walls and vehicles across Chennai. Owners are paid when the photo proof is in.';
+  position: fixed; left: 56px; right: calc(50% + 56px); bottom: 56px; z-index: 1; color: rgba(255, 255, 255, 0.82); font-size: 16px; line-height: 1.5; max-width: 30em;
+}
+
+/* ---- right half: the form ---- */
+.login-pf-page { position: relative; z-index: 2; margin-left: 50%; width: 50%; min-height: 100vh; padding: 56px 24px !important; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow-x: hidden; }
+.login-pf .container { padding: 0; }
+#kc-header { color: var(--ink) !important; padding: 0 !important; margin: 0 0 32px; width: 100%; max-width: 420px; }
+#kc-header-wrapper { display: flex; align-items: center; justify-content: flex-start !important; gap: 12px; font-size: 0 !important; padding: 0; text-align: left; text-transform: none !important; letter-spacing: normal !important; line-height: 1; width: 100%; }
+#kc-header-wrapper::before { content: ''; width: 40px; height: 40px; background: url('../img/logo.svg') center / contain no-repeat; }
+#kc-header-wrapper::after { content: 'Adsonly'; font-size: 24px !important; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+@media (prefers-color-scheme: dark) { #kc-header-wrapper::before { background-image: url('../img/logo-light.svg'); } }
+div.kc-logo-text { background: none; height: auto; }
+
+/* the form sits on the page, no card */
+.login-pf-page .card-pf { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; width: 100%; max-width: 420px !important; }
+.login-pf-header { background: transparent; border: 0; padding: 0; }
+#kc-page-title, h1 { color: var(--ink); font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 8px; text-align: left; }
+#kc-content-wrapper { margin-top: 24px; }
+label, .pf-c-form__label-text, .control-label { color: var(--ink); font-weight: 600; font-size: 15px; }
+.form-group { margin-bottom: 18px; }
+.instruction, p, .kc-social-section, .subtitle { color: var(--ink-3); }
+.subtitle { margin: 0 0 8px; }
+.required, .pf-c-form__label-required, .pf-c-form__helper-text, .pf-c-helper-text__item-text { color: var(--ink-3); font-size: 14px; }
+#kc-content p.instruction { margin: 0 0 20px; font-size: 16px; color: var(--ink-2); }
+
+/* fields */
+.pf-c-form-control, input[type='text'], input[type='password'], input[type='email'], input[type='tel'], .form-control, select, textarea {
+  background-color: var(--paper) !important; background-image: none !important; color: var(--ink);
+  border: 1px solid var(--ctrl) !important; border-radius: 12px; min-height: 52px; padding: 10px 16px; font-size: 16px; font-family: var(--font); box-shadow: none;
+}
+.pf-c-form-control:focus, input:focus, .form-control:focus, select:focus { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--focus) !important; }
+.pf-c-form-control::before, .pf-c-form-control::after, .pf-c-input-group::before, .pf-c-input-group::after { display: none !important; }
+.pf-c-form-control[aria-invalid='true'], .has-error .form-control { border-color: var(--danger) !important; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px var(--paper) inset !important; -webkit-text-fill-color: var(--ink) !important; caret-color: var(--ink); transition: background-color 9999s;
+}
+.pf-c-input-group { display: flex; align-items: stretch; background: transparent !important; }
+.pf-c-input-group > .pf-c-form-control { flex: 1; min-width: 0; border-radius: 12px 0 0 12px !important; border-right-width: 0 !important; }
+.pf-c-input-group > .pf-c-button {
+  background: var(--paper) !important; color: var(--ink-3) !important; border: 1px solid var(--ctrl) !important; border-left-width: 0 !important;
+  border-radius: 0 12px 12px 0 !important; min-height: 52px; padding: 0 16px;
+}
+.kc-feedback-text, .pf-c-form__helper-text.pf-m-error, span.pf-c-form__helper-text, #input-error, [id^='input-error'] { color: var(--danger); font-size: 14px; display: block; margin-top: 6px; }
+
+/* buttons: the main one is the app's orange; everything else is an outline */
+.pf-c-button.pf-m-primary, #kc-login, .btn-primary, input[type='submit'].btn-primary, button[type='submit'].pf-m-primary {
+  background: var(--accent) !important; color: var(--accent-ink) !important; border: 0 !important; border-radius: 999px;
+  min-height: 54px; font-weight: 600; font-size: 17px; font-family: var(--font); box-shadow: none; text-shadow: none; width: 100%; cursor: pointer;
+}
+.pf-c-button.pf-m-primary:hover, #kc-login:hover, .btn-primary:hover { background: var(--accent-hover) !important; }
+.pf-c-button:focus-visible, #kc-login:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.pf-c-button.pf-m-secondary, .btn-default, #kc-cancel, input[name='cancel-aia'] {
+  border-radius: 999px; border: 1px solid var(--ctrl); background: transparent !important; color: var(--ink) !important; min-height: 52px; font-weight: 600; width: 100%; cursor: pointer;
+}
+#kc-form-buttons { margin-top: 8px; display: grid; gap: 12px; }
+#kc-form-buttons.pf-m-action { display: grid; gap: 12px; }
+
+/* links */
+a, .login-pf a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.login-pf a:hover, a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+.login-pf-settings { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.login-pf-settings a { font-size: 15px; }
+.checkbox label { color: var(--ink-2); font-weight: 500; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+.checkbox input[type='checkbox'], input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); width: 18px; height: 18px; min-height: 0; }
+
+/* sign in with another service (Google) */
+#kc-social-providers { margin-top: 28px; }
+#kc-social-providers hr { border: 0; border-top: 1px solid var(--line); margin: 0 0 20px; overflow: visible; height: 0; }
+#kc-social-providers h2, #kc-social-providers h4 { font-size: 14px; font-weight: 600; color: var(--ink-3); margin: 0 0 14px; text-align: center; }
+#kc-social-providers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#kc-social-providers li { margin: 0; }
+#kc-social-providers a.pf-c-button, #kc-social-providers a.kc-social-item, a.pf-c-button.pf-m-control.pf-m-block {
+  display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; border-radius: 999px;
+  border: 1px solid var(--ctrl) !important; background: var(--paper) !important; color: var(--ink) !important; font-weight: 600; text-decoration: none; width: 100%;
+}
+#kc-social-providers a:hover { border-color: var(--ink) !important; background: var(--paper) !important; text-decoration: none; }
+#kc-social-providers .kc-social-provider-name { font-size: 16px; }
+#kc-social-providers .fa-google::before, #kc-social-providers i.fa-google { color: #ea4335; }
+
+/* "New to Adsonly?" */
+#kc-info, #kc-info-wrapper, .login-pf-signup { background: transparent !important; border: 0 !important; }
+.login-pf-signup { margin: 24px 0 0 !important; padding: 20px 0 0 !important; border-top: 1px solid var(--line) !important; text-align: left; font-size: 15px; }
+#kc-registration, #kc-registration span { color: var(--ink-3); font-size: 15px; }
+#kc-registration a { margin-left: 4px; }
+
+/* messages: errors, warnings, "check your email" */
+.pf-c-alert, .alert { border-radius: 12px; border: 1px solid var(--line); border-left-width: 4px; background: var(--paper) !important; color: var(--ink); padding: 12px 14px; margin-bottom: 20px; }
+.pf-c-alert.pf-m-danger, .alert-error { border-color: var(--danger); background: var(--danger-soft) !important; }
+.pf-c-alert.pf-m-success, .alert-success { border-color: var(--ok); background: var(--ok-soft) !important; }
+.pf-c-alert.pf-m-warning, .alert-warning { border-color: #b45309; background: rgba(180, 83, 9, 0.08) !important; }
+.pf-c-alert.pf-m-info, .alert-info { border-color: var(--info); background: var(--info-soft) !important; }
+.pf-c-alert__title, .pf-c-alert__title .kc-feedback-text, .alert .kc-feedback-text { color: var(--ink) !important; font-size: 15px; margin: 0; }
+.pf-c-alert__icon, .pficon { color: inherit; }
+.pf-c-alert.pf-m-danger .pf-c-alert__icon { color: var(--danger); }
+#kc-error-message p.instruction, #kc-info-message p.instruction { font-size: 17px; color: var(--ink); }
+
+/* required steps: the numbered rail a new account walks through */
+.kc-step-note { color: var(--ink-3); font-size: 14px; }
+
+.kc-social-item, .pf-c-button.pf-m-control.pf-m-block { border-radius: 999px; }
+#kc-locale { position: absolute; top: 20px; right: 24px; }
+#kc-locale-dropdown button, #kc-locale-dropdown a { color: var(--ink-3); }
+#kc-locale ul { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+select.pf-c-form-control { appearance: auto; }
+table { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---- narrow screens: the form alone ---- */
+@media (max-width: 900px) {
+  .login-pf body::before, .login-pf body::after, html.login-pf::after { display: none; }
+  .login-pf-page { margin-left: 0; width: 100%; justify-content: flex-start; padding: 40px 20px !important; }
+  #kc-header, .login-pf-page .card-pf { max-width: 460px !important; }
+  #kc-page-title, h1 { font-size: 28px; }
+}
+
+/* sign-up page: the title and the "required" note line up with the fields */
+header.login-pf-header, .login-pf-header { margin: 0 !important; padding: 0 !important; }
+#kc-page-title { margin-left: 0 !important; padding-left: 0 !important; }
+.subtitle, .subtitle span { text-align: left !important; float: none !important; display: block; }
+.pf-c-input-group > .pf-c-button::before, .pf-c-input-group > .pf-c-button::after { display: none !important; }
+.pf-c-input-group { border-radius: 12px; }
+.login-pf-header > [class*='col-'], .login-pf-header [class*='col-md'] { padding-left: 0 !important; padding-right: 0 !important; float: none; width: 100%; }
+div.subtitle { padding: 0 !important; margin: 0 0 12px !important; }
+span.subtitle { display: inline !important; }
+#kc-info-message { text-align: left; margin-top: 20px; }
+#kc-info-message p, #kc-info-message .instruction { font-size: 15px; color: var(--ink-3); text-align: left; }
+#kc-form-wrapper + #kc-info-message, #kc-info-message { border: 0; }
+.subtitle span, span.subtitle > span.required { display: inline !important; }
+header.login-pf-header { display: flex; flex-direction: column; }
+header.login-pf-header > div.subtitle, header.login-pf-header > div > div.subtitle { order: 2; }
+header.login-pf-header > div:not(.subtitle) { order: 1; }
+#kc-social-providers a, #kc-social-providers a.pf-c-button { display: flex !important; width: 100% !important; box-sizing: border-box; box-shadow: none; }
+#kc-social-providers a::before, #kc-social-providers a::after { display: none !important; }
+.checkbox label { padding-left: 0 !important; }
+.checkbox input[type='checkbox'] { position: static !important; margin: 0 !important; }
+
+/* ---- "What brings you to Adsonly?" required step ---- */
+.ob-choices { display: grid; gap: 12px; margin: 0 0 22px; }
+.ob-choice { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid var(--ctrl); border-radius: 14px; background: var(--paper); cursor: pointer; font-weight: 400; }
+.ob-choice:hover { border-color: var(--ink); }
+.ob-choice.is-on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+.ob-choice:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ob-choice input[type='radio'] { margin-top: 3px; flex: none; }
+.ob-text { display: grid; gap: 2px; }
+.ob-text b { color: var(--ink); font-size: 16px; font-weight: 600; }
+.ob-text small { color: var(--ink-3); font-size: 14px; line-height: 1.4; }
+#kc-onboarding-form .ob-co-owner, #kc-onboarding-form .ob-co-advertiser { display: none; }
+#kc-onboarding-form[data-side='owner'] .ob-co-owner { display: inline; }
+#kc-onboarding-form[data-side='owner'] p.ob-co-owner { display: block; margin: 6px 0 0; }
+#kc-onboarding-form:not([data-side='owner']) .ob-co-advertiser { display: inline; }
+#kc-onboarding-form .kc-step-note { margin: 0 0 14px; }
+#kc-onboarding-form #ob-company { margin-bottom: 8px; }
